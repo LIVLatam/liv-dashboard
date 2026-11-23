@@ -14,6 +14,15 @@ OUT = os.environ.get("LIV_DATOS",
     os.path.join(HERE, "datos.js"))
 
 def yn(v): return 1 if v == 'Sí' else 0
+# País: columna 'País' de Datos_Dashboard (México / Colombia). Vacío = México.
+def pais(v):
+    t = str(v or '').strip().lower()
+    return 'CO' if t.startswith('col') or t == 'co' else 'MX'
+# Tipo de cambio por país (moneda local por 1 USD). Se pueden pisar con LIV_FX_MX / LIV_FX_CO.
+FX = {'MX': {'v': float(os.environ.get('LIV_FX_MX', 17.3213)), 'src': 'FIX Banxico',
+             'f': os.environ.get('LIV_FX_MX_F', '28/05/2026'), 'mon': 'MXN', 'nom': 'México'},
+      'CO': {'v': float(os.environ.get('LIV_FX_CO', 3309.55)), 'src': 'TRM',
+             'f': os.environ.get('LIV_FX_CO_F', '18/11/2026'), 'mon': 'COP', 'nom': 'Colombia'}}
 def n(v):  return 0 if v in (None, '') else (int(v) if float(v) == int(v) else float(v))
 
 def main():
@@ -47,9 +56,10 @@ def main():
         # red / grupo de planteles (varias filas = una sola institucion); vacio = institucion propia
         red = (row.get('Red') or '').strip()
         if red: c['red'] = red
+        c['pais'] = pais(row.get('País'))
         # ordenar claves como el original
         order = ['id','n','es','ci','mu','co','pe1','pe2','pe3','pr1','pr2','pr3','pr4','pr5','pr6',
-                 'pf','p','bon','m','mc','vig','pago','cob','dir','occ','ocpe','ocpr','aula','f','red']
+                 'pf','p','bon','m','mc','vig','pago','cob','dir','occ','ocpe','ocpr','aula','f','red','pais']
         C.append({k: c[k] for k in order if k in c})
         BON[str(cid)] = {'y': n(row['Duración (años)']), 'a1': n(row['Precio año 1']),
                          'a2': row.get('Precio año 2') or '—', 'a3': row.get('Precio año 3') or '—',
@@ -75,9 +85,11 @@ def main():
           "'Datos_Dashboard' del Excel. NO editar a mano. */\n"
           "window.LIV_C=" + json.dumps(C, ensure_ascii=False) + ";\n"
           "window.LIV_BON=" + json.dumps(BON, ensure_ascii=False) + ";\n"
+          "window.LIV_FX=" + json.dumps(FX, ensure_ascii=False) + ";\n"
           "window.LIV_UPD=" + json.dumps({'f': fecha, 'r': resumen}, ensure_ascii=False) + ";\n")
     open(OUT, 'w', encoding='utf-8').write(js)
-    print(f"OK · {len(C)} colegios → {OUT}  ({fecha})")
+    cnt = {k: sum(1 for c in C if c['pais'] == k) for k in FX}
+    print(f"OK · {len(C)} colegios {cnt} → {OUT}  ({fecha})")
 
 if __name__ == "__main__":
     main()
