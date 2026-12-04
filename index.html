@@ -285,11 +285,11 @@ tr.sel td{background:#1a2035!important}
     </div>
   </div>
   <div>
-    <div class="hdr-lbl">MONTO TOTAL CARTERA</div>
+    <div class="hdr-lbl" id="xliv-hdr-lbl">FACTURACIÓN · CAMPAÑA EN CURSO</div>
     <div class="hdr-val" id="gran-total">—</div>
     <div style="font-size:14px;font-weight:700;color:#2ecc71;font-family:'DM Mono',monospace;text-align:right;margin-top:2px" id="gran-total-usd">—</div>
     <div class="hdr-sub2" id="gran-alumnos">—</div>
-    <div class="hdr-sub2" id="xliv-fxlbl" style="color:#2ecc71;font-size:9px">FIX Banxico 17.3213 · 28/05/2026</div>
+    <div class="hdr-sub2" id="xliv-fxlbl" style="color:#2ecc71;font-size:9px">Respaldo 19.768 · 04/12/2026</div>
   </div>
 </div>
 <div class="sync-bar">
@@ -332,7 +332,7 @@ tr.sel td{background:#1a2035!important}
     <option value="xliv-logistica">Logística</option>
     <option value="xliv-aula">Aula LIV</option>
     <option value="xliv-bonif">Bonificaciones y cobro</option>
-    <option value="xliv-csf">CSF</option>
+    <option value="xliv-csf" id="xliv-csf-opt">CSF</option>
     <option value="xliv-alumnosoc">Alumnos OC</option>
     <option value="xliv-profesoresoc">Profesores OC</option>
   </select>
@@ -471,14 +471,14 @@ tr.sel td{background:#1a2035!important}
 </table></div>
 </div>
 <div id="xliv-csf" class="xliv-pane">
-<div style="padding:12px 24px 0;color:#8fd7ff;font-size:12px">&#129534; Constancia de Situaci&oacute;n Fiscal (CSF) &middot; barrido autom&aacute;tico de la carpeta de Drive &middot; <span id="xliv-csf-upd" style="color:#4a7fa5"></span></div>
+<div style="padding:12px 24px 0;color:#8fd7ff;font-size:12px">&#129534; <span class="xliv-docf-l">Constancia de Situaci&oacute;n Fiscal (CSF)</span> &middot; barrido autom&aacute;tico de la carpeta de Drive &middot; <span id="xliv-csf-upd" style="color:#4a7fa5"></span></div>
 <div style="display:flex;gap:16px;flex-wrap:wrap;padding:12px 24px">
   <div style="flex:1;min-width:320px">
-    <div style="font-size:11px;letter-spacing:2px;color:#34d399;text-transform:uppercase;margin-bottom:8px;font-weight:700">&#9989; Compartieron CSF (<span id="xliv-csf-nsi">0</span>)</div>
+    <div style="font-size:11px;letter-spacing:2px;color:#34d399;text-transform:uppercase;margin-bottom:8px;font-weight:700">&#9989; Compartieron <span class="xliv-docf-k">CSF</span> (<span id="xliv-csf-nsi">0</span>)</div>
     <div class="tw"><table><thead><tr><th style="width:30px">#</th><th style="text-align:left">Colegio</th><th style="text-align:left">Ciudad</th><th style="text-align:left">Estado</th></tr></thead><tbody id="xliv-csf-si"></tbody></table></div>
   </div>
   <div style="flex:1;min-width:320px">
-    <div style="font-size:11px;letter-spacing:2px;color:#e0a23b;text-transform:uppercase;margin-bottom:8px;font-weight:700">&#9203; Falta CSF (<span id="xliv-csf-nno">0</span>)</div>
+    <div style="font-size:11px;letter-spacing:2px;color:#e0a23b;text-transform:uppercase;margin-bottom:8px;font-weight:700">&#9203; Falta <span class="xliv-docf-k">CSF</span> (<span id="xliv-csf-nno">0</span>)</div>
     <div class="tw"><table><thead><tr><th style="width:30px">#</th><th style="text-align:left">Colegio</th><th style="text-align:left">Ciudad</th><th style="text-align:left">Estado</th></tr></thead><tbody id="xliv-csf-no"></tbody></table></div>
   </div>
 </div>
@@ -602,16 +602,21 @@ table.xtab td.sfac{text-align:center;font-family:'DM Mono',monospace;font-weight
 <script>document.write('<script src="devoluciones.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 /* ---- PAÍS (MX / CO) · selector al abrir · ?pais=MX|CO ---- */
-const LIV_PAISES={MX:{nom:'México',flag:'🇲🇽',mon:'MXN',fx:17.3213,src:'FIX Banxico',f:'28/05/2026'},CO:{nom:'Colombia',flag:'🇨🇴',mon:'COP',fx:3309.55,src:'TRM',f:'18/11/2026'}};
+const LIV_PAISES={MX:{nom:'México',flag:'🇲🇽',mon:'MXN',fx:19.768,src:'Respaldo',f:'04/12/2026'},CO:{nom:'Colombia',flag:'🇨🇴',mon:'COP',fx:3497.01,src:'Respaldo',f:'04/12/2026'}};
 (function(){var F=window.LIV_FX||{};Object.keys(F).forEach(function(k){var P=LIV_PAISES[k];if(P&&F[k]){if(F[k].v)P.fx=F[k].v;if(F[k].src)P.src=F[k].src;if(F[k].f)P.f=F[k].f;}});})();
 const LIV_PAIS_SEL=(function(){try{var q=(new URLSearchParams(location.search).get('pais')||'').toUpperCase();return LIV_PAISES[q]?q:null;}catch(e){return null;}})();
-const LIV_PAIS=LIV_PAIS_SEL||'MX', PX=LIV_PAISES[LIV_PAIS], LIV_FXV=PX.fx;
+const LIV_PAIS=LIV_PAIS_SEL||'MX', PX=LIV_PAISES[LIV_PAIS]; var LIV_FXV=PX.fx;
+/* Documento fiscal por país: México = CSF · Colombia = RUT */
+const LIV_DOCF=(LIV_PAIS==='CO')?{k:'RUT',l:'Registro \u00danico Tributario (RUT)'}:{k:'CSF',l:'Constancia de Situaci\u00f3n Fiscal (CSF)'};
 const C_PAIS=(window.LIV_C||[]).filter(function(c){return (c.pais||'MX')===LIV_PAIS;});
 /* ---- CAMPAÑA · México 26/27 | 27/28 · Colombia Calendario A | B · ?camp=2627|2728|A|B (sin param = todas) ---- */
 const LIV_CAMPS={MX:[{k:'2627',l:'Campaña 26/27',s:'Ciclo escolar ago 2026 – jul 2027'},{k:'2728',l:'Campaña 27/28',s:'Ciclo escolar ago 2027 – jul 2028'}],
                  CO:[{k:'A',l:'Calendario A',s:'Ciclo escolar feb – nov'},{k:'B',l:'Calendario B',s:'Ciclo escolar ago – jun'}]};
 function campDe(c){return c.camp||((c.pais||'MX')==='CO'?'A':'2627');}
-const LIV_CAMP_SEL=(function(){try{var q=(new URLSearchParams(location.search).get('camp')||'').toUpperCase();return (LIV_CAMPS[LIV_PAIS]||[]).some(function(x){return x.k===q;})?q:null;}catch(e){return null;}})();
+/* Campaña EN CURSO (México): ciclo ago–jul. Antes del 01/08/2027 = 26/27; después 27/28. México NO tiene vista 'todas' (no se suman campañas). */
+const LIV_CAMP_CUR=(function(){var d=new Date(),y=d.getFullYear()%100,ini=(d.getMonth()>=7)?y:y-1;return {MX:''+ini+(ini+1),CO:null};})();
+const LIV_CAMP_SEL=(function(){try{var q=(new URLSearchParams(location.search).get('camp')||'').toUpperCase();if((LIV_CAMPS[LIV_PAIS]||[]).some(function(x){return x.k===q;}))return q;}catch(e){}
+  return LIV_CAMP_CUR[LIV_PAIS]||null;})();
 const C=LIV_CAMP_SEL?C_PAIS.filter(function(c){return campDe(c)===LIV_CAMP_SEL;}):C_PAIS;
 
 const gpe=c=>c.pe1+c.pe2+c.pe3,gpf=c=>(c.pf||0),gpr=c=>c.pr1+c.pr2+c.pr3+c.pr4+c.pr5+c.pr6,gtot=c=>gpe(c)+gpf(c)+gpr(c);
@@ -1062,7 +1067,8 @@ function xRenderBonif(){
 }
 
 function xRenderCSF(){
-  var csf=(window.LIV_CSF||{si:[],updated:''});
+  var csf=(LIV_PAIS==='CO')?(window.LIV_RUT||{si:[],updated:''}):(window.LIV_CSF||{si:[],updated:''});
+  document.querySelectorAll('.xliv-docf-k').forEach(function(e){e.textContent=LIV_DOCF.k;});document.querySelectorAll('.xliv-docf-l').forEach(function(e){e.textContent=LIV_DOCF.l;});
   var si={}; (csf.si||[]).forEach(function(id){si[id]=1;});
   var arr=C.slice().sort(function(a,b){return (a.n||'').localeCompare(b.n||'');});
   var siH='',noH='',ns=0,nn=0;
@@ -1077,7 +1083,7 @@ function xRenderCSF(){
   document.getElementById('xliv-csf-nno').textContent=nn;
   var u=document.getElementById('xliv-csf-upd'); if(u) u.textContent=csf.updated?('actualizado '+csf.updated):'';
   var b=document.querySelector('.xliv-tab-btn[data-pane="xliv-csf"]');
-  if(b) b.innerHTML='&#129534; CSF <span style="background:#34d399;color:#0a1a10;font-size:9px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700">'+ns+'/'+arr.length+'</span>';
+  if(b) b.innerHTML='&#129534; '+LIV_DOCF.k+' <span style="background:#34d399;color:#0a1a10;font-size:9px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700">'+ns+'/'+arr.length+'</span>';
 }
 
 function xRenderAlumnosOC(){
@@ -1160,7 +1166,7 @@ function xExpRender(tab){
 function xExpPDF(tab){
   xExpRender(tab);
   // Setear título del header de print
-  var tabNames={'xliv-contratos':'Alumnos x contrato','xliv-logistica':'Logística','xliv-cobro':'Cobro','xliv-aula':'Aula LIV','xliv-bonif':'Bonificaciones','xliv-csf':'CSF','xliv-alumnosoc':'Alumnos OC','xliv-profesoresoc':'Profesores OC','xliv-extras':'Extras','xliv-consolidado':'Consolidado','xliv-devoluciones':'Devoluciones','xliv-oc':'OC'};
+  var tabNames={'xliv-contratos':'Alumnos x contrato','xliv-logistica':'Logística','xliv-cobro':'Cobro','xliv-aula':'Aula LIV','xliv-bonif':'Bonificaciones','xliv-csf':LIV_DOCF.k,'xliv-alumnosoc':'Alumnos OC','xliv-profesoresoc':'Profesores OC','xliv-extras':'Extras','xliv-consolidado':'Consolidado','xliv-devoluciones':'Devoluciones','xliv-oc':'OC'};
   var titleEl=document.getElementById('xliv-print-title');
   var dateEl=document.getElementById('xliv-print-date');
   if(titleEl) titleEl.textContent='Dashboard Lucas Doberti · '+(tabNames[tab]||'Reporte');
@@ -1215,7 +1221,7 @@ function xExpCSV(tab){
         :(pane?Array.from(pane.querySelectorAll('tbody')):[]);
   tbs=tbs.filter(function(t){return t;});
   if(!tbs.length) return;
-  var secName={'xliv-csf-si':'S\u00CD compartieron CSF','xliv-csf-no':'Falta CSF'};
+  var secName={'xliv-csf-si':'S\u00CD compartieron '+LIV_DOCF.k,'xliv-csf-no':'Falta '+LIV_DOCF.k};
   var rows=[];
   tbs.forEach(function(tb,ix){
     if(ix) rows.push('');
@@ -1252,6 +1258,7 @@ render();
  });
  var factTotal=factOC+facExtra-facDevol;
  var tk=pag?Math.round(factOC/pag):0, f=function(n){return n.toLocaleString("es-MX");};
+ window.__xOp={fact:factTotal,tk:tk};
  document.getElementById("xliv-fact").textContent="$"+f(factTotal);
  document.getElementById("xliv-factusd").textContent="≈ US$ "+f(Math.round(factTotal/FX))+" · 👆 clic: desglose";
  document.getElementById("xliv-pag").textContent=f(pag);
@@ -1466,7 +1473,7 @@ render();
 </style>
 <script>
 (function(){
-  function stats(k){var A=(window.LIV_C||[]).filter(function(c){return (c.pais||'MX')===k;});
+  function stats(k){var A=(window.LIV_C||[]).filter(function(c){return (c.pais||'MX')===k&&(!LIV_CAMP_CUR[k]||campDe(c)===LIV_CAMP_CUR[k]);});
     var al=A.reduce(function(s,c){var pe=(c.pe1||0)+(c.pe2||0)+(c.pe3||0),pf=c.pf||0,pr=(c.pr1||0)+(c.pr2||0)+(c.pr3||0)+(c.pr4||0)+(c.pr5||0)+(c.pr6||0);
       var hasOC=(c.occ===1||c.ocpe!=null||c.ocpr!=null);return s+(hasOC?((c.ocpe!=null?c.ocpe:pe)+(c.ocpr!=null?c.ocpr:pr)+pf):(pe+pf+pr));},0);
     var m=(typeof LIVfactTot==='function')?LIVfactTot(A):A.reduce(function(s,c){return s+(c.m||0);},0);return {n:A.length,al:al,usd:m/LIV_PAISES[k].fx};}
@@ -1476,7 +1483,7 @@ render();
     var h='<div class="xpbox"><div class="xpk">LIV Latam · Dashboard</div><h2>¿Qué país querés ver?</h2><div class="xpcards">';
     Object.keys(LIV_PAISES).forEach(function(k){var P=LIV_PAISES[k],st=stats(k);
       h+='<div class="xpc" onclick="xPaisGo(\''+k+'\')"><div class="xpf">'+P.flag+'</div><div class="xpn">'+P.nom+'</div><div class="xps">'
-        +(st.n?('<b>'+st.n+'</b> planteles · <b>'+st.al.toLocaleString('es-MX')+'</b> alumnos<br>≈ US$ '+Math.round(st.usd).toLocaleString('es-MX')+' cartera'):'Sin colegios cargados todavía')
+        +(st.n?((LIV_CAMP_CUR[k]?'<span style="color:#ffd43b">Campaña '+LIV_CAMP_CUR[k].slice(0,2)+'/'+LIV_CAMP_CUR[k].slice(2)+' (en curso)</span><br>':'<span style="color:#ffd43b">Calendario A + B</span><br>')+'<b>'+st.n+'</b> planteles · <b>'+st.al.toLocaleString('es-MX')+'</b> alumnos<br>≈ US$ '+Math.round(st.usd).toLocaleString('es-MX')+' facturación'):'Sin colegios cargados todavía')
         +'<br><span style="color:#5a6478">Moneda '+P.mon+' · '+P.src+' '+P.fx.toLocaleString('es-MX',{maximumFractionDigits:4})+'</span></div></div>';});
     h+='</div>'+(LIV_PAIS_SEL?'<div style="margin-top:22px"><a href="javascript:void(0)" onclick="document.getElementById(\'xliv-pais-ov\').remove()" style="color:#8893a8;font-size:11px">volver a '+PX.nom+'</a></div>':'')+'</div>';
     ov.innerHTML=h;document.body.appendChild(ov);};
@@ -1486,6 +1493,7 @@ render();
     set('xliv-fxlbl',PX.src+' '+PX.fx.toLocaleString('es-MX',{maximumFractionDigits:4})+' '+PX.mon+'/USD · '+PX.f);
     set('xliv-fxk',PX.src+' '+PX.fx.toLocaleString('es-MX',{maximumFractionDigits:4}));
     try{document.title='Dashboard LIV · '+PX.nom;}catch(e){}
+    try{var tb=document.querySelector('.xliv-tab-btn[data-pane="xliv-csf"]');if(tb)tb.innerHTML='&#129534; '+LIV_DOCF.k;var op=document.getElementById('xliv-csf-opt');if(op)op.textContent=LIV_DOCF.k;}catch(e){}
     if(!LIV_PAIS_SEL) xPaisMenu();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',etiquetas);else etiquetas();
@@ -1513,25 +1521,49 @@ render();
   function st(A){var m=(typeof LIVfactTot==='function')?LIVfactTot(A):A.reduce(function(s,c){return s+(c.m||0);},0);
     return {n:A.length,al:A.reduce(function(s,c){return s+al(c);},0),usd:m/LIV_FXV};}
   window.xCampGo=function(k){try{var u=new URL(location.href);if(k)u.searchParams.set('camp',k);else u.searchParams.delete('camp');if(!u.searchParams.get('pais'))u.searchParams.set('pais',LIV_PAIS);location.href=u.toString();}catch(e){location.search='?pais='+LIV_PAIS+(k?'&camp='+k:'');}};
-  function tile(k,t,sub,A){var x=st(A),on=(LIV_CAMP_SEL||'')===(k||'');
-    return '<div class="xct'+(on?' on':'')+'" onclick="xCampGo(\''+(k||'')+'\')"><div class="t">'+t+'</div><div class="s">'
+  function tile(k,t,sub,A){var x=st(A),on=(LIV_CAMP_SEL||'')===(k||''),cur=(k&&LIV_CAMP_CUR[LIV_PAIS]===k);
+    return '<div class="xct'+(on?' on':'')+'" onclick="xCampGo(\''+(k||'')+'\')"><div class="t">'+t+(cur?' <span style="font-size:9px;background:#2ecc71;color:#0a1a10;border-radius:8px;padding:1px 6px;vertical-align:middle;font-weight:800">EN CURSO</span>':'')+'</div><div class="s">'
       +(x.n?('<b>'+x.n+'</b> planteles · ≈ US$ '+Math.round(x.usd).toLocaleString('es-MX')):'Sin contratos todavía')
       +'<br><span style="color:#5a6478">'+sub+'</span></div></div>';}
   function pintar(){
     var bar=document.getElementById('xliv-camp-bar');if(!bar)return;
     var L=LIV_CAMPS[LIV_PAIS]||[],esCO=LIV_PAIS==='CO';
     var h='<div class="xck">'+(esCO?'Calendario':'Campaña')+'</div>';
-    h+=tile('',esCO?'Todos los calendarios':'Todas las campañas','Vista consolidada',C_PAIS);
+    if(esCO) h+=tile('','Todos los calendarios','Calendario A + B',C_PAIS);
     L.forEach(function(x){h+=tile(x.k,x.l,x.s,C_PAIS.filter(function(c){return campDe(c)===x.k;}));});
     bar.innerHTML=h;
     var sel=L.filter(function(x){return x.k===LIV_CAMP_SEL;})[0];
-    var lbt=sel?sel.l:(esCO?'Todos los calendarios':'Todas las campañas');['xliv-camp-lbl','xliv-camp-op'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=lbt;});
+    var lbt=sel?sel.l:'Todos los calendarios';['xliv-camp-lbl','xliv-camp-op'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=lbt;});
     try{if(sel)document.title=document.title+' · '+sel.l;}catch(e){}
+    var hl=document.getElementById('xliv-hdr-lbl');if(hl)hl.textContent='FACTURACIÓN · '+(sel?sel.l.toUpperCase():'CALENDARIO A + B')+((sel&&LIV_CAMP_CUR[LIV_PAIS]===sel.k)?' (EN CURSO)':'');
     if(sel&&!C.length){var d=document.createElement('div');d.id='xliv-camp-empty';
       d.innerHTML='Todavía no hay contratos cargados en <b>'+sel.l+'</b> ('+PX.nom+').<br>Cuando se firme el primero, aparece acá automáticamente.';
       bar.parentNode.insertBefore(d,bar.nextSibling);}
   }
+  window.xCampPintar=function(){var b=document.getElementById('xliv-camp-bar');if(b)pintar();};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pintar);else pintar();
+})();
+</script>
+<script>
+/* ---- TIPO DE CAMBIO EN VIVO (USD→MXN / USD→COP) · se consulta al abrir y cada 5 min ----
+   1) Coinbase (mercado, actualiza ~cada minuto)  2) open.er-api.com (diario)  3) valor fijo de datos.js */
+(function(){
+  var t0=PX.fx;
+  function hora(){var d=new Date();return d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});}
+  function refresh(){
+    try{render();}catch(e){}
+    try{var g=document.getElementById('gran-total-usd');if(g)g.textContent='\u2248 US$ '+Math.round(totalMXN/LIV_FXV).toLocaleString('es-MX');}catch(e){}
+    try{var o=window.__xOp;if(o){var f=function(n){return n.toLocaleString('es-MX');};document.getElementById('xliv-factusd').textContent='\u2248 US$ '+f(Math.round(o.fact/LIV_FXV))+' \u00b7 \ud83d\udc46 clic: desglose';document.getElementById('xliv-tkusd').textContent='US$ '+(o.tk/LIV_FXV).toFixed(1)+' \u00b7 a\u00f1o 1 (OC)';}}catch(e){}
+    try{var set=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t;};var v=PX.fx.toLocaleString('es-MX',{maximumFractionDigits:4});
+      set('xliv-fxlbl','\ud83d\udfe2 '+PX.src+' '+v+' '+PX.mon+'/USD \u00b7 '+PX.f);set('xliv-fxk',PX.src+' '+v);}catch(e){}
+    try{window.xCampPintar&&xCampPintar();}catch(e){}
+  }
+  function apply(R,src){var ok=false;Object.keys(LIV_PAISES).forEach(function(k){var P=LIV_PAISES[k],v=parseFloat(R[P.mon]);if(v>0){P.fx=v;P.src=src;P.f=hora();ok=true;}});
+    if(ok){LIV_FXV=PX.fx;refresh();}return ok;}
+  function er(){return fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.rates)apply(j.rates,'Tipo de cambio del d\u00eda');});}
+  function load(){fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD',{cache:'no-store'}).then(function(r){return r.json();})
+    .then(function(j){if(!(j&&j.data&&j.data.rates&&apply(j.data.rates,'En vivo')))return er();}).catch(function(){er().catch(function(){});});}
+  load();setInterval(load,5*60*1000);
 })();
 </script>
 </body>
