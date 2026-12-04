@@ -1534,7 +1534,7 @@ render();
     bar.innerHTML=h;
     var sel=L.filter(function(x){return x.k===LIV_CAMP_SEL;})[0];
     var lbt=sel?sel.l:'Todos los calendarios';['xliv-camp-lbl','xliv-camp-op'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=lbt;});
-    try{if(sel)document.title=document.title+' · '+sel.l;}catch(e){}
+    try{document.title='Dashboard LIV · '+PX.nom+' · '+(sel?sel.l:'Calendario A + B');}catch(e){}
     var hl=document.getElementById('xliv-hdr-lbl');if(hl)hl.textContent='FACTURACIÓN · '+(sel?sel.l.toUpperCase():'CALENDARIO A + B')+((sel&&LIV_CAMP_CUR[LIV_PAIS]===sel.k)?' (EN CURSO)':'');
     if(sel&&!C.length){var d=document.createElement('div');d.id='xliv-camp-empty';
       d.innerHTML='Todavía no hay contratos cargados en <b>'+sel.l+'</b> ('+PX.nom+').<br>Cuando se firme el primero, aparece acá automáticamente.';
