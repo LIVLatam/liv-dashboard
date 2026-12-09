@@ -354,6 +354,7 @@ tr.sel td{background:#1a2035!important}
   <button class="xliv-tab-btn" data-pane="xliv-extras" onclick="xTab('xliv-extras')">&#10133; Extras</button>
   <button class="xliv-tab-btn" data-pane="xliv-consolidado" onclick="xTab('xliv-consolidado')">&#129518; Consolidado</button>
   <button class="xliv-tab-btn" data-pane="xliv-devoluciones" onclick="xTab('xliv-devoluciones')">&#8617;&#65039; Devoluciones</button>
+  <button class="xliv-tab-btn" data-pane="xliv-acuerdos" id="xliv-acuerdos-btn" style="display:none" onclick="xTab('xliv-acuerdos')">&#129309; Acuerdos comerciales</button>
 </div>
 <div id="xliv-contratos" class="xliv-pane xa">
 <div class="tw">
@@ -568,6 +569,32 @@ table.xtab td.sfac{text-align:center;font-family:'DM Mono',monospace;font-weight
    <th style="text-align:center;width:88px">Alumnos OC</th><th class="htot" style="text-align:center;width:80px">TOTAL</th><th style="text-align:center;width:96px">Δ vs OC</th></tr>
  </thead>
  <tbody id="xliv-conbody"></tbody><tfoot id="xliv-confoot"></tfoot>
+</table></div>
+</div>
+<div id="xliv-acuerdos" class="xliv-pane">
+<div style="padding:12px 24px 4px">
+  <div style="font-size:10px;letter-spacing:2px;color:#4a7fa5;text-transform:uppercase;margin-bottom:8px;font-weight:700">&#129309; Acuerdos comerciales &middot; Colombia &mdash; firmados y por firmar</div>
+  <div id="xliv-acu-kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px"></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+    <span style="font-size:10px;letter-spacing:2px;color:#4a7fa5;text-transform:uppercase">Filtrar:</span>
+    <select id="xliv-acu-f" onchange="xRenderAcuerdos()" style="background:#0d1520;color:#8fd7ff;border:1px solid #1e3050;border-radius:6px;padding:5px 10px;font-family:'DM Mono',monospace;font-size:11px">
+      <option value="">Todos</option><option value="SI">&#9989; Firmados</option><option value="P">&#9203; Por firmar</option><option value="-">&#128280; Sin contrato a&uacute;n</option>
+    </select>
+    <select id="xliv-acu-c" onchange="xRenderAcuerdos()" style="background:#0d1520;color:#8fd7ff;border:1px solid #1e3050;border-radius:6px;padding:5px 10px;font-family:'DM Mono',monospace;font-size:11px">
+      <option value="">Todos los canales</option><option value="Codificado">Codificado</option><option value="Venta directa QR">Venta directa QR</option>
+    </select>
+    <span style="font-size:10px;color:#4a5a70">Valores antes de IVA &middot; &ldquo;IPC&rdquo; = ajuste anual por IPC (el contrato agrega +2 pp) &middot; plazo de pago = cantidad de exhibiciones mensuales</span>
+  </div>
+</div>
+<div class="tw"><table>
+  <thead><tr>
+    <th style="width:28px">#</th><th style="text-align:left;min-width:190px">Colegio</th><th>Grados</th><th>Poblaci&oacute;n</th>
+    <th class="sep">Valor a&ntilde;o 1</th><th>Proy. venta a&ntilde;o 1 (COP)</th><th>USD</th>
+    <th class="sep">Valor a&ntilde;o 2</th><th>Valor a&ntilde;o 3</th>
+    <th class="sep">Canal de venta</th><th>Plazo de pago</th><th>Exhib.</th><th>Entrega</th>
+    <th class="sep">Contrato</th><th style="text-align:left">Estado en sistemas</th>
+  </tr></thead>
+  <tbody id="xliv-acu-body"></tbody><tfoot id="xliv-acu-foot"></tfoot>
 </table></div>
 </div>
 <div id="xliv-devoluciones" class="xliv-pane">
@@ -929,7 +956,49 @@ function xTab(id){
   if(id==='xliv-extras') xRenderExtras();
   if(id==='xliv-consolidado') xRenderConsolidado();
   if(id==='xliv-devoluciones') xRenderDevoluciones();
+  if(id==='xliv-acuerdos') xRenderAcuerdos();
 }
+/* ---- Acuerdos comerciales Colombia (window.LIV_PIPE, pestaña Excel 'Acuerdos comerciales COL') ---- */
+function xRenderAcuerdos(){
+  var P=(window.LIV_PIPE||[]), fx=(typeof LIV_PAIS!=='undefined'&&LIV_PAIS==='CO'&&LIV_FXV)?LIV_FXV:((window.LIV_FX&&LIV_FX.CO&&LIV_FX.CO.v)||3497);
+  var fv=(document.getElementById('xliv-acu-f')||{}).value||'', cv=(document.getElementById('xliv-acu-c')||{}).value||'';
+  var cop=function(v){return '$'+Math.round(v||0).toLocaleString('es-CO');}, usd=function(v){return 'US$ '+Math.round((v||0)/fx).toLocaleString('es-CO');};
+  var st=function(f){return f==='SI'?'SI':(f==='P'?'P':'-');};
+  var badge=function(f){return f==='SI'?'<span style="background:#10331f;border:1px solid #2a6a3a;color:#34d399;border-radius:10px;padding:1px 8px;font-weight:700;font-size:10px">&#9989; Firmado</span>':(f==='P'?'<span style="background:#33280f;border:1px solid #6a5a2a;color:#e0b64a;border-radius:10px;padding:1px 8px;font-weight:700;font-size:10px">&#9203; Por firmar</span>':'<span style="background:#1a1f2a;border:1px solid #2a3245;color:#8893a8;border-radius:10px;padding:1px 8px;font-size:10px">&#128280; Sin contrato</span>');};
+  var sum=function(k){var a=P.filter(function(p){return st(p.firm)===k;});return {n:a.length,pob:a.reduce(function(s,p){return s+(p.pob||0);},0),v:a.reduce(function(s,p){return s+(p.proy||0);},0)};};
+  var A=sum('SI'),B=sum('P'),Cn=sum('-'),T={pob:A.pob+B.pob+Cn.pob,v:A.v+B.v+Cn.v};
+  var card=function(t,c,o,sub){return '<div style="background:#131720;border:1px solid #1e2230;border-left:3px solid '+c+';border-radius:8px;padding:10px 12px"><div style="font-size:9px;color:#4a7fa5;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">'+t+'</div><div style="font-size:18px;font-weight:800;color:'+c+'">'+cop(o.v)+'</div><div style="font-size:10px;color:#8893a8">'+usd(o.v)+' &middot; '+(o.pob||0).toLocaleString('es-CO')+' alumnos'+(sub?' &middot; '+sub:'')+'</div></div>';};
+  var k=document.getElementById('xliv-acu-kpis');
+  if(k) k.innerHTML=card('&#9989; Firmados','#34d399',A,'')+card('&#9203; Por firmar','#e0b64a',B,'')+card('&#128280; Sin contrato aún','#8893a8',Cn,'')+card('&#128202; Pipeline total','#5bc4f5',T,'');
+  var list=P.filter(function(p){return (!fv||st(p.firm)===fv)&&(!cv||p.canal===cv);});
+  var tb=document.getElementById('xliv-acu-body'),tf=document.getElementById('xliv-acu-foot'); if(!tb)return; tb.innerHTML='';
+  var tp=0,tv=0;
+  list.forEach(function(p,i){
+    tp+=p.pob||0; tv+=p.proy||0;
+    var v2=String(p.v2||'—'), v3=String(p.v3||'—');
+    var tr=document.createElement('tr'); tr.className=(i%2===0?'er':'or')+(st(p.firm)==='SI'?'':' pending-sig');
+    tr.innerHTML='<td style="text-align:center;color:#555e70;font-size:10px">'+(p.it||'')+'</td>'
+      +'<td style="text-align:left;font-weight:600" title="'+String(p.obs||'').replace(/"/g,'&quot;')+'">'+p.n+(p.obs?' <span style="color:#5bc4f5;font-size:10px">&#9432;</span>':'')+'</td>'
+      +'<td style="text-align:center;color:#9fb2c8;font-size:11px">'+p.g+'</td>'
+      +'<td style="text-align:center;font-weight:700">'+(p.pob||0)+'</td>'
+      +'<td class="sep" style="text-align:right">'+cop(p.v1)+'</td>'
+      +'<td style="text-align:right;font-weight:700;color:#e8edf5">'+cop(p.proy)+'</td>'
+      +'<td style="text-align:right;color:#2ecc71;font-size:11px">'+usd(p.proy)+'</td>'
+      +'<td class="sep" style="text-align:center;color:#9fb2c8;font-size:11px">'+v2+'</td>'
+      +'<td style="text-align:center;color:#9fb2c8;font-size:11px">'+v3+'</td>'
+      +'<td class="sep" style="text-align:center;font-size:11px;font-weight:700;color:'+(p.canal==='Codificado'?'#5bc4f5':'#f59e42')+'">'+(p.canal==='Codificado'?'&#127983; ':'&#128241; ')+(p.canal||'&mdash;')+'</td>'
+      +'<td style="text-align:center;font-size:11px">'+(p.plazo||'&mdash;')+'</td>'
+      +'<td style="text-align:center;font-weight:700">'+(p.exh||'&mdash;')+'</td>'
+      +'<td style="text-align:center;color:#8893a8;font-size:11px">'+(p.ent||'&mdash;')+'</td>'
+      +'<td class="sep" style="text-align:center">'+badge(st(p.firm))+'</td>'
+      +'<td style="text-align:left;font-size:10px;color:#9fb2c8">'+(p.est||'')+'</td>';
+    tb.appendChild(tr);
+  });
+  if(tf) tf.innerHTML='<tr class="xliv-tfoot"><td></td><td style="text-align:left">'+list.length+' filas</td><td></td><td style="text-align:center">'+tp.toLocaleString('es-CO')+'</td><td class="sep"></td><td style="text-align:right">'+cop(tv)+'</td><td style="text-align:right;color:#2ecc71">'+usd(tv)+'</td><td colspan="8"></td></tr>';
+  var b=document.getElementById('xliv-acuerdos-btn'); if(b) b.innerHTML='&#129309; Acuerdos comerciales <span style="background:#e0b64a;color:#1a1300;font-size:9px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700">'+(B.n+Cn.n)+' por cerrar</span>';
+}
+(function(){function on(){try{var b=document.getElementById('xliv-acuerdos-btn');if(b&&typeof LIV_PAIS!=='undefined'&&LIV_PAIS==='CO'&&(window.LIV_PIPE||[]).length){b.style.display='';xRenderAcuerdos();}}catch(e){}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',on);else on();})();
 function xRenderLog(){
   var list=getFiltered(),tb=document.getElementById('xliv-ltbody'),tf=document.getElementById('xliv-ltfoot');
   if(!tb)return; tb.innerHTML='';
@@ -1058,7 +1127,7 @@ function xRenderBonif(){
       +'<td style="text-align:center;color:#9fb2c8;font-size:11px">'+f2(d.a4)+'</td>'
       +'<td class="sep" style="text-align:center;color:#8893a8">'+yr+'</td>'
       +'<td class="sep" style="text-align:center;font-weight:700;font-size:11px;color:'+(c.cob==="Familia"?"#f59e42":"#5bc4f5")+'">'+(c.cob==="Familia"?'&#128100; ':'&#127983; ')+(c.cob||'&mdash;')+'</td>'
-      +'<td style="color:#c8cdd8;font-size:10px">'+(c.pago||'&mdash;')+'</td>';
+      +'<td style="color:#c8cdd8;font-size:10px">'+(c.pago||'&mdash;')+(c.canal&&(c.pago||'').indexOf(c.canal)<0?' <span style="color:'+(c.canal==='Codificado'?'#5bc4f5':'#f59e42')+';font-weight:700">&middot; '+c.canal+'</span>':'')+'</td>';
     tb.appendChild(tr);
   });
   if(tf) tf.innerHTML='<tr class="xliv-tfoot"><td colspan="10" style="text-align:right;padding-right:8px;color:#4a7fa5">'+list.length+' colegios'+(fv?'':' · 🎁 '+gratAll+' con gratuidad total año 1')+' · Años 2+ = precio de contrato + INPC salvo escalonado explícito</td></tr>';

@@ -18,11 +18,23 @@ def yn(v): return 1 if v == 'Sí' else 0
 def pais(v):
     t = str(v or '').strip().lower()
     return 'CO' if t.startswith('col') or t == 'co' else 'MX'
+# Campaña: columna 'Campaña' de Datos_Dashboard.
+#   México  -> '26/27' | '27/28'  (ciclo escolar ago-jul)  -> '2627' | '2728'
+#   Colombia-> 'Calendario A' | 'Calendario B'              -> 'A' | 'B'
+# Vacío = campaña por defecto del país (MX 26/27, CO Calendario A).
+def camp(v, p):
+    t = str(v or '').strip().upper().replace(' ', '')
+    if p == 'CO':
+        return 'B' if t.endswith('B') else 'A'
+    d = re.sub(r'\D', '', t)
+    return d[-4:] if len(d) >= 4 else '2627'
 # Tipo de cambio por país (moneda local por 1 USD). Se pueden pisar con LIV_FX_MX / LIV_FX_CO.
-FX = {'MX': {'v': float(os.environ.get('LIV_FX_MX', 17.3213)), 'src': 'FIX Banxico',
-             'f': os.environ.get('LIV_FX_MX_F', '28/05/2026'), 'mon': 'MXN', 'nom': 'México'},
-      'CO': {'v': float(os.environ.get('LIV_FX_CO', 3309.55)), 'src': 'TRM',
-             'f': os.environ.get('LIV_FX_CO_F', '18/11/2026'), 'mon': 'COP', 'nom': 'Colombia'}}
+FX = {'MX': {'v': float(os.environ.get('LIV_FX_MX', 19.768)), 'src': os.environ.get('LIV_FX_MX_SRC', 'Respaldo'),
+             'f': os.environ.get('LIV_FX_MX_F', '04/12/2026'), 'mon': 'MXN', 'nom': 'México'},
+      'CO': {'v': float(os.environ.get('LIV_FX_CO', 3497.01)), 'src': os.environ.get('LIV_FX_CO_SRC', 'Respaldo'),
+             'f': os.environ.get('LIV_FX_CO_F', '04/12/2026'), 'mon': 'COP', 'nom': 'Colombia'}}
+# NOTA (04/12/2026): el dashboard consulta el tipo de cambio EN VIVO al abrir (Coinbase → open.er-api.com).
+# Estos valores son solo RESPALDO si las dos fuentes fallan.
 def n(v):  return 0 if v in (None, '') else (int(v) if float(v) == int(v) else float(v))
 
 def main():
@@ -57,15 +69,31 @@ def main():
         red = (row.get('Red') or '').strip()
         if red: c['red'] = red
         c['pais'] = pais(row.get('País'))
+        c['camp'] = camp(row.get('Campaña'), c['pais'])
+        # Acuerdo comercial (Colombia 09/12/2026): canal de venta, plazo de pago y n.º de exhibiciones
+        if row.get('Canal de venta'): c['canal'] = str(row['Canal de venta']).strip()
+        if row.get('Plazo de pago'): c['plazo'] = str(row['Plazo de pago']).strip()
+        if row.get('Exhibiciones') not in (None, ''): c['exh'] = n(row['Exhibiciones'])
         # ordenar claves como el original
         order = ['id','n','es','ci','mu','co','pe1','pe2','pe3','pr1','pr2','pr3','pr4','pr5','pr6',
-                 'pf','p','bon','m','mc','vig','pago','cob','dir','occ','ocpe','ocpr','aula','f','red','pais']
+                 'pf','p','bon','m','mc','vig','pago','cob','dir','occ','ocpe','ocpr','aula','f','red','pais','camp','canal','plazo','exh']
         C.append({k: c[k] for k in order if k in c})
         BON[str(cid)] = {'y': n(row['Duración (años)']), 'a1': n(row['Precio año 1']),
                          'a2': row.get('Precio año 2') or '—', 'a3': row.get('Precio año 3') or '—',
                          'a4': row.get('Precio año 4') or '—', 'b': row.get('Bonificación año 1') or '',
                          'c': 'Familias' if cob == 'Familia' else 'Colegio',
                          'p': row.get('Particularidad') or ''}
+    # --- Acuerdos comerciales Colombia (pestaña 'Acuerdos comerciales COL'): firmados + por firmar ---
+    PIPE = []
+    if 'Acuerdos comerciales COL' in wb.sheetnames:
+        wp = wb['Acuerdos comerciales COL']
+        for r in range(5, wp.max_row + 1):
+            v = [wp.cell(r, k).value for k in range(1, 18)]
+            if not v[1] or str(v[1]).upper().startswith('TOTAL'): continue
+            PIPE.append({'it': v[0], 'n': v[1], 'g': v[2] or '', 'pob': n(v[3]), 'v1': n(v[4]), 'proy': n(v[5]),
+                         'v2': v[7] or '—', 'v3': v[8] or '—', 'canal': v[9] or '', 'plazo': v[10] or '',
+                         'exh': v[11] or '', 'ent': v[12] or '', 'firm': (v[13] or '').strip().upper(),
+                         'est': v[14] or '', 'id': v[15] or '', 'obs': v[16] or ''})
     # --- barra "Última actualización": fecha automatica + resumen ---
     # La fecha es la de esta corrida (siempre que se regenera, se actualiza sola).
     # El resumen se pasa por la variable de entorno LIV_RESUMEN; si no se pasa,
@@ -86,10 +114,13 @@ def main():
           "window.LIV_C=" + json.dumps(C, ensure_ascii=False) + ";\n"
           "window.LIV_BON=" + json.dumps(BON, ensure_ascii=False) + ";\n"
           "window.LIV_FX=" + json.dumps(FX, ensure_ascii=False) + ";\n"
+          "window.LIV_PIPE=" + json.dumps(PIPE, ensure_ascii=False) + ";\n"
           "window.LIV_UPD=" + json.dumps({'f': fecha, 'r': resumen}, ensure_ascii=False) + ";\n")
     open(OUT, 'w', encoding='utf-8').write(js)
     cnt = {k: sum(1 for c in C if c['pais'] == k) for k in FX}
-    print(f"OK · {len(C)} colegios {cnt} → {OUT}  ({fecha})")
+    cmp = {}
+    for c in C: cmp[c['pais'] + ' ' + c['camp']] = cmp.get(c['pais'] + ' ' + c['camp'], 0) + 1
+    print(f"OK · {len(C)} colegios {cnt} · campañas {cmp} → {OUT}  ({fecha})")
 
 if __name__ == "__main__":
     main()
